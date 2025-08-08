@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ordena la Historia</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+  <div id="root" class="container my-5"></div>
+
+  <!-- React + Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Juego -->
+  <script type="text/babel">
+    function Game4_OrdenaHistoria() {
+      const historias = [
+        ["El niño salió a jugar al parque.", "Luego, encontró un perro perdido.", "Decidió ayudar al perro a encontrar su casa.", "Al final, el perro se reunió con su familia y estaban felices."],
+        ["María preparó su mochila para el colegio.", "Desayunó rápidamente con su familia.", "Tomó el autobús en la esquina.", "Llegó a tiempo para la primera clase."],
+        ["Pedro plantó una semilla en el jardín.", "La regó todos los días con cuidado.", "Después de semanas, brotó una planta.", "Finalmente, creció una hermosa flor."],
+        ["Ana tenía miedo de hablar en público.", "Su maestra la animó a intentarlo.", "Dio una presentación frente a sus compañeros.", "Se sintió orgullosa de sí misma."],
+        ["Luis fue a la tienda con su mamá.", "Escogió una manzana muy roja.", "Pagaron en la caja.", "Luego volvieron felices a casa."],
+        ["Carlos tenía una tarea difícil.", "Pidió ayuda a su hermano mayor.", "Trabajaron juntos durante la tarde.", "Terminó la tarea con éxito."],
+        ["El gato se escondió debajo de la cama.", "Escuchó un ruido extraño en la casa.", "Salió con cuidado a investigar.", "Descubrió que solo era el viento."],
+        ["Sofía horneó galletas de chocolate.", "Las dejó enfriar en la cocina.", "Invitó a sus amigos a merendar.", "Todos disfrutaron de las deliciosas galletas."],
+        ["El tren llegó puntual a la estación.", "Los pasajeros subieron rápidamente.", "El conductor dio la señal de salida.", "El tren partió rumbo a la ciudad."],
+        ["Martín encontró una carta misteriosa.", "La abrió con curiosidad.", "Descubrió que era un mapa del tesoro.", "Decidió buscarlo con sus amigos."]
+      ];
+
+      const [indice, setIndice] = React.useState(0);
+      const [oraciones, setOraciones] = React.useState(shuffleArray(historias[0]));
+      const [mensaje, setMensaje] = React.useState('');
+      const [completadas, setCompletadas] = React.useState([]);
+
+      function shuffleArray(array) {
+        let arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      const moverArriba = (index) => {
+        if (index === 0) return;
+        const nuevo = [...oraciones];
+        [nuevo[index - 1], nuevo[index]] = [nuevo[index], nuevo[index - 1]];
+        setOraciones(nuevo);
+      };
+
+      const moverAbajo = (index) => {
+        if (index === oraciones.length - 1) return;
+        const nuevo = [...oraciones];
+        [nuevo[index + 1], nuevo[index]] = [nuevo[index], nuevo[index + 1]];
+        setOraciones(nuevo);
+      };
+
+      const verificarOrden = () => {
+        const correcta = historias[indice];
+        const esCorrecto = oraciones.every((o, i) => o === correcta[i]);
+        if (esCorrecto) {
+          setMensaje('¡Muy bien! Orden correcto 🎉');
+          setCompletadas([...completadas, indice]);
+        } else {
+          setMensaje('El orden no es correcto, intenta de nuevo.');
+        }
+      };
+
+      const siguienteHistoria = () => {
+        const nuevoIndice = indice + 1;
+        if (nuevoIndice < historias.length) {
+          setIndice(nuevoIndice);
+          setOraciones(shuffleArray(historias[nuevoIndice]));
+          setMensaje('');
+        }
+      };
+
+      return (
+        <div className="card shadow p-4 mx-auto" style={{ maxWidth: '700px' }}>
+          <h2 className="mb-4 text-center">Ordena la Historia ({indice + 1} / {historias.length})</h2>
+          <p className="text-center">Organiza las oraciones en el orden correcto:</p>
+
+          <ul className="list-group mb-3">
+            {oraciones.map((oracion, idx) => (
+              <li key={idx} className="list-group-item d-flex justify-content-between align-items-center">
+                <span className="me-3">{oracion}</span>
+                <div>
+                  <button onClick={() => moverArriba(idx)} disabled={idx === 0} className="btn btn-outline-secondary btn-sm me-1">▲</button>
+                  <button onClick={() => moverAbajo(idx)} disabled={idx === oraciones.length - 1} className="btn btn-outline-secondary btn-sm">▼</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="d-grid mb-2">
+            <button onClick={verificarOrden} className="btn btn-primary">Verificar Orden</button>
+          </div>
+
+          {mensaje && (
+            <div className="text-center fw-bold mt-2">
+              {mensaje.includes("¡Muy bien!") ? (
+                <p className="text-success">{mensaje}</p>
+              ) : (
+                <p className="text-danger">{mensaje}</p>
+              )}
+            </div>
+          )}
+
+          {mensaje.includes("¡Muy bien!") && indice < historias.length - 1 && (
+            <div className="d-grid mt-2">
+              <button onClick={siguienteHistoria} className="btn btn-success">Siguiente historia</button>
+            </div>
+          )}
+
+          {indice === historias.length - 1 && completadas.includes(indice) && (
+            <p className="text-center text-success fw-bold mt-4">¡Completaste todas las historias! 🎊</p>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<Game4_OrdenaHistoria />);
+  </script>
+</body>
+</html>

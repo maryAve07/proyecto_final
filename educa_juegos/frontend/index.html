@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mi React App</title>
+</head>
+
+<body>
+   
+  <div id="root"></div>
+
+  <!-- React y ReactDOM desde CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <meta name="description" content="">
+        <meta name="author" content="Tooplate">
+
+        <title>LexiTalk</title>
+
+       <style>
+  .carrusel-carousel-wrapper {
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .carrusel-carousel {
+    display: flex;
+    flex-wrap: nowrap;
+    transition: transform 0.5s ease-in-out;
+    width: 500%;
+  }
+
+  .carrusel-nivel-item {
+    width: 100%;
+    flex-shrink: 0;
+    padding: 20px;
+    background-color: #f9f9f9;
+  }
+
+  .carrusel-thumb {
+    border: 1px solid #ccc;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    background-color: white;
+  }
+
+  .carrusel-image {
+    width: 100%;
+    border-radius: 6px;
+  }
+
+  .carrusel-btn {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 16px;
+    background-color: #007bff;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    text-align: center;
+  }
+
+  .pagination .active .page-link {
+    background-color: #007bff;
+    color: white;
+  }
+</style>
+
+     
+
+        <!-- CSS FILES -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+        <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@100;300;400;600;700&display=swap" rel="stylesheet">
+
+        <link href="css/bootstrap.min.css" rel="stylesheet">
+
+        <link href="css/bootstrap-icons.css" rel="stylesheet">
+
+        <link href="css/owl.carousel.min.css" rel="stylesheet">
+
+        <link href="css/tooplate-moso-interior.css" rel="stylesheet">
+        
+
+    </head>
+    
+    <body>
+
+        <nav class="navbar navbar-expand-lg bg-light fixed-top shadow-lg">
+            <div class="container">
+                 <img src="images/lexitalk-removebg-preview.png" alt="Logo" width="60" height="70" class="me-2">
+                <a class="navbar-brand" href="index.html">LexiTalk</a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link click-scroll" href="#section_1">Inicio</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link click-scroll" href="#section_2">Conoco a Lexi</a>
+                        </li>
+
+                           <li class="nav-item">
+                            <a class="nav-link click-scroll" href="#section_3">Niveles</a>
+                        </li>
+
+                       <!-- Navbar de Estudiante -->
+<li class="nav-item" id="nav-login-estudiante">
+  <a class="nav-link" href="loginEstudiante.html">Login Estudiante</a>
+</li>
+
+<li class="nav-item" id="nav-registro-estudiante">
+  <a class="nav-link" href="registrarEstudiante.html">Registro Estudiante</a>
+</li>
+
+<li class="nav-item dropdown" id="icono-estudiante" style="display: none;">
+  <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+    <img src="https://cdn-icons-png.flaticon.com/512/747/747376.png" alt="Estudiante" width="24" height="24" />
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a class="dropdown-item" href="comentarios.html">Comentarios</a></li>
+    <li><a class="dropdown-item" href="#" id="cerrar-estudiante">Cerrar sesión</a></li>
+  </ul>
+</li>
+
+
+
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <main>
+
+            <section class="hero-section hero-slide d-flex justify-content-center align-items-center" id="section_1">
+                <div class="container">
+                    <div class="row">
+
+                        <div class="col-lg-8 col-12 text-center mx-auto">
+                             <div class="hero-section-text bg-dark bg-opacity-75 p-4 rounded shadow">
+
+                                <h1 class="hero-title text-white mt-2 mb-4">Aprendamos junto a Lexi</h1>
+
+
+                                  <div class="hero-btn d-flex justify-content-center align-items-center">
+                                    <a class="bi-arrow-down hero-btn-link smoothscroll" href="#section_2"></a>
+                                </div> 
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <section class="about-section section-padding" id="section_2">
+                <div class="container">
+                    <div class="row align-items-center">
+
+                        <div class="col-lg-5 col-12">
+                            <small class="section-small-title">Conoscamos a</small>
+
+                            <h2 class="mt-2 mb-4"><span class="text-muted">Lexi</span></h2>
+
+                            <h4 class="text-muted mb-3">Lexi es tu compañera de aprendizaje</h4>
+
+                            <p>Esta mascota te va a estar acompañando durante 5 niveles que te van a ayudar con tu lectura y escritura.</p>
+                        </div>
+
+                        <div class="col-lg-3 col-md-5 col-5 mx-lg-auto">
+                            <img src="images/amorlexi.jpg" class="about-image about-image-small img-fluid" alt="">
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+
+            <section class="featured-section section-padding">
+                <div class="container">
+                    <div class="row">
+
+                        <div class="col-lg-5 col-12">
+                            <div class="custom-block featured-custom-block">
+                                <h2 class="mt-2 mb-4">¿Cómo funciona?</h2>
+
+                                <div class="d-flex">
+                                    
+                                    <div>
+                                        <p>Los estudiantes van a atravezar 5 niveles junto a Lexi que tienen retos de lectura y escritura, ayudandolos a mejorar en su aprendizaje.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+
+                        
+<div class="level-carousel-wrapper">
+  <div class="level-carousel">
+  
+    <!-- Nivel 1 -->
+    <div class="nivel-item">
+       <section class="shop-section section-padding" id="section_3">
+                <div class="container">
+                    <div class="row">
+
+                        <div class="col-lg-12 col-12">
+                            <small class="section-small-title">Niveles</small>
+
+                            <h2 class="mt-2 mb-4"><span class="tooplate-red">Nivel</span> 1</h2>
+                        </div>
+
+                        <div class="col-lg-6 col-12">
+                            <div class="shop-thumb">
+                                <div class="shop-image-wrap">
+                                        <img src="images/rojo2.jpg" class="shop-image img-fluid" alt="">
+                                    </a>
+
+                                        <div class="shop-icons d-flex flex-column align-items-center">
+                                     
+                                    </div>
+
+                                    <div class="shop-btn-wrap">
+                                        <a href="game1.html" class="shop-btn custom-btn btn d-flex align-items-center align-items-center">empieza</a>
+                                    </div>
+                                </div>
+
+                                <div class="shop-body">
+                                    <h4>Palabra Escondida</h4>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        
+                        <div class="col-lg-6 col-12">
+                            <div class="shop-thumb">
+                                <div class="shop-image-wrap">
+                                        <img src="images/pink2.jpg" class="shop-image img-fluid" alt="">
+                                    </a>
+
+                                        <div class="shop-icons d-flex flex-column align-items-center">
+                                     
+                                    </div>
+
+                                    <div class="shop-btn-wrap">
+                                        <a href="game2.html" class="shop-btn custom-btn btn d-flex align-items-center align-items-center">empieza</a>
+                                    </div>
+                                </div>
+
+                                <div class="shop-body">
+                                    <h4>Completa la Oración</h4>
+                                </div>
+                            </div>
+                        </div>
+
+                       
+                        <div class="col-lg-6 col-12">
+                            <div class="shop-thumb">
+                                <div class="shop-image-wrap">
+                                        <img src="images/green.jpg" class="shop-image img-fluid" alt="">
+                                    </a>
+
+                                        <div class="shop-icons d-flex flex-column align-items-center">
+                                     
+                                    </div>
+
+                                    <div class="shop-btn-wrap">
+                                        <a href="game3.html" class="shop-btn custom-btn btn d-flex align-items-center align-items-center">empieza</a>
+                                    </div>
+                                </div>
+
+                                <div class="shop-body">
+                                    <h4>Adivina la Palabra</h4>
+                                </div>
+                            </div>
+                        </div>
+
+                        
+                        <div class="col-lg-6 col-12">
+                            <div class="shop-thumb">
+                                <div class="shop-image-wrap">
+                                        <img src="images/blue.jpg" class="shop-image img-fluid" alt="">
+                                    </a>
+
+                                        <div class="shop-icons d-flex flex-column align-items-center">
+                                     
+                                    </div>
+
+                                    <div class="shop-btn-wrap">
+                                        <a href="game4.html" class="shop-btn custom-btn btn d-flex align-items-center align-items-center">empieza</a>
+                                    </div>
+                                </div>
+
+                                <div class="shop-body">
+                                    <h4>Ordena la Historia</h4>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6 col-12">
+                            <div class="shop-thumb">
+                                <div class="shop-image-wrap">
+                                        <img src="images/yellow.jpg" class="shop-image img-fluid" alt="">
+                                    </a>
+
+                                        <div class="shop-icons d-flex flex-column align-items-center">
+                                     
+                                    </div>
+
+                                    <div class="shop-btn-wrap">
+                                        <a href="game5.html" class="shop-btn custom-btn btn d-flex align-items-center align-items-center">empieza</a>
+                                    </div>
+                                </div>
+
+                                <div class="shop-body">
+                                    <h4>¿Qué palabra falta?</h4>
+                                </div>
+                            </div>
+                        </div>
+                         <div class="col-lg-6 col-12">
+                            <div class="shop-thumb">
+                                <div class="shop-image-wrap">
+                                        <img src="images/purple2.jpg" class="shop-image img-fluid" alt="">
+                                    </a>
+
+                                        <div class="shop-icons d-flex flex-column align-items-center">
+                                     
+                                    </div>
+
+                                    <div class="shop-btn-wrap">
+                                        <a href="game6.html" class="shop-btn custom-btn btn d-flex align-items-center align-items-center">empieza</a>
+                                    </div>
+                                </div>
+
+                                <div class="shop-body">
+                                    <h4>Rimas Divertidas</h4>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+    </div>
+    
+    <!-- Nivel 2 -->
+   <div class="nivel-item">
+      <!-- TODO contenido nivel 2 -->
+    </div>
+
+
+    <!-- Nivel 3 -->
+    <div class="nivel-item">
+      <!-- TODO contenido nivel 3 -->
+    </div>
+
+    <!-- Nivel 4 -->
+    <div class="nivel-item">
+      <!-- TODO contenido nivel 4 -->
+    </div>
+
+    <!-- Nivel 5 -->
+    <div class="nivel-item">
+      <!-- TODO contenido nivel 5 -->
+    </div>
+
+  </div>
+</div>
+
+
+<nav aria-label="Paginacion de niveles">
+  <ul class="pagination justify-content-center">
+    <li class="page-item active"><a href="#" class="page-link nivel-btn" data-index="0">1</a></li>
+    <li class="page-item"><a href="#" class="page-link nivel-btn" data-index="1">2</a></li>
+    <li class="page-item"><a href="#" class="page-link nivel-btn" data-index="2">3</a></li>
+    <li class="page-item"><a href="#" class="page-link nivel-btn" data-index="3">4</a></li>
+    <li class="page-item"><a href="#" class="page-link nivel-btn" data-index="4">5</a></li>
+  </ul>
+</nav>
+
+<script>
+  document.querySelectorAll('.nivel-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const index = parseInt(this.dataset.index);
+      const carousel = document.querySelector('.carrusel-carousel');
+      carousel.style.transform = `translateX(-${index * 100}%)`;
+
+      document.querySelectorAll('.page-item').forEach(li => li.classList.remove('active'));
+      this.parentElement.classList.add('active');
+    });
+  });
+</script>
+
+<footer class="bg-light text-center text-lg-start mt-5 py-4">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-6 col-md-12 mb-3 mb-lg-0">
+        <h5 class="text-uppercase">LexiTalk</h5>
+        <p>
+          Plataforma educativa para ayudar a niños a mejorar su lectura y escritura con niveles divertidos y dinámicos.
+        </p>
+      </div>
+      <div class="col-lg-3 col-md-6 mb-3 mb-md-0">
+        <h6 class="text-uppercase">Enlaces útiles</h6>
+        <ul class="list-unstyled mb-0">
+          <li><a href="#section_1" class="text-dark">Inicio</a></li>
+          <li><a href="#section_2" class="text-dark">Conoce a Lexi</a></li>
+          <li><a href="#section_3" class="text-dark">Niveles</a></li>
+          <li><a href="#section_4" class="text-dark">Objetivo</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <h6 class="text-uppercase">Programadora</h6>
+        <p>Mariela Avendaño Acuña 12F</p>
+        <p>Proyecto Final</p>
+      </div>
+    </div>
+    <div class="text-center pt-3">
+      &copy; 2025 LexiTalk. Todos los derechos reservados.
+    </div>
+  </div>
+</footer>
+
+
+        <!-- JAVASCRIPT FILES -->
+        <script src="js/jquery.min.js"></script>
+        <script src="js/bootstrap.min.js"></script>
+        <script src="js/click-scroll.js"></script>
+        <script src="js/jquery.backstretch.min.js"></script>
+        <script src="js/owl.carousel.min.js"></script>
+        <script src="js/custom.js"></script>
+
+        <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const token = localStorage.getItem('token_terapeuta');
+    if (token) {
+      document.getElementById('menu-registro').style.display = 'block';
+    }
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const estudiante = localStorage.getItem('estudiante_registrado');
+    const terapeuta = localStorage.getItem('token_terapeuta');
+
+    if (terapeuta && !estudiante) {
+      document.getElementById('menu-registro').style.display = 'block';
+    }
+
+    if (estudiante) {
+      document.getElementById('icono-estudiante').style.display = 'block';
+      document.getElementById('menu-registro').style.display = 'none'; // ocultar "Registro"
+    }
+  });
+
+  document.getElementById('btn-logout').addEventListener('click', () => {
+    localStorage.removeItem('token_terapeuta');         // cerrar sesión terapeuta
+    localStorage.removeItem('estudiante_registrado');   // borrar registro de estudiante
+    window.location.href = 'login.html';                // redirigir al login
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const idTerapeuta = localStorage.getItem('token_terapeuta');
+    const idEstudiante = localStorage.getItem('token_estudiante');
+
+    // Mostrar opciones de login/registro para estudiantes si NO hay estudiante logueado
+    if (!idEstudiante) {
+      document.getElementById('nav-login-estudiante').style.display = 'inline-block';
+      document.getElementById('nav-registro-estudiante').style.display = 'inline-block';
+      document.getElementById('icono-estudiante').style.display = 'none';
+    } else {
+      // Si hay estudiante logueado, ocultar login/registro y mostrar icono
+      document.getElementById('nav-login-estudiante').style.display = 'none';
+      document.getElementById('nav-registro-estudiante').style.display = 'none';
+      document.getElementById('icono-estudiante').style.display = 'inline-block';
+    }
+
+    // Mostrar menú de registro solo si hay terapeuta logueado
+    if (idTerapeuta) {
+      document.getElementById('menu-registro').style.display = 'inline-block';
+    } else {
+      document.getElementById('menu-registro').style.display = 'none';
+    }
+  });
+
+  // Evento para cerrar sesión del estudiante
+document.getElementById('cerrar-estudiante')?.addEventListener('click', () => {
+  localStorage.removeItem('token_estudiante');
+  window.location.reload(); // recargar para ocultar el ícono y mostrar login/registro
+});
+
+</script>
+
+        
+
+    </body>
+</html>

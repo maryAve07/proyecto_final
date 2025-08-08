@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Terapia Estudiantil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        .sidebar-collapsed {
+            width: 70px;
+        }
+        .sidebar-collapsed .nav-text {
+            display: none;
+        }
+        .main-content {
+            transition: margin-left 0.3s ease;
+        }
+        .active-tab {
+            background-color: #3B82F6;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="sidebar bg-blue-800 text-white w-64 flex flex-col sidebar-collapsed">
+            <div class="p-4 flex items-center justify-between">
+                <div class="flex items-center">
+                    <img src="https://placehold.co/40x40" alt="Logo circular de la institución en azul y blanco con un libro y una llama" class="rounded-full mr-2">
+                    <span class="font-bold text-xl nav-text">TerapiaEst</span>
+                </div>
+                <button id="toggleSidebar" class="text-white focus:outline-none">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            <nav class="flex-1 mt-6">
+                <div class="px-4 py-2 text-sm uppercase text-blue-200 nav-text">Menú Principal</div>
+                <a href="#" class="block px-4 py-3 hover:bg-blue-700 flex items-center active-tab" id="tab-estudiantes">
+                    <i class="fas fa-user-graduate mr-3"></i>
+                    <span class="nav-text">Estudiantes</span>
+                </a>
+                <a href="#" class="block px-4 py-3 hover:bg-blue-700 flex items-center" id="tab-terapeutas">
+                    <i class="fas fa-user-md mr-3"></i>
+                    <span class="nav-text">Terapeutas</span>
+                </a>
+                <a href="#" class="block px-4 py-3 hover:bg-blue-700 flex items-center" id="tab-comentarios">
+                    <i class="fas fa-comment-dots mr-3"></i>
+                    <span class="nav-text">Comentarios</span>
+                </a>
+                <a href="#" class="block px-4 py-3 hover:bg-blue-700 flex items-center" id="tab-progreso">
+                    <i class="fas fa-chart-line mr-3"></i>
+                    <span class="nav-text">Progreso</span>
+                </a>
+            </nav>
+            <div class="p-4 border-t border-blue-700">
+                <div class="flex items-center">
+                    <img src="https://placehold.co/40x40" alt="Foto de perfil del usuario con fondo azul y ropa formal" class="rounded-full mr-3">
+                    <div class="nav-text">
+                        <div class="font-semibold">Admin</div>
+                        <div class="text-xs text-blue-200">Administrador</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content flex-1 flex flex-col" style="margin-left: 70px;">
+            <header class="bg-white shadow-sm px-6 py-4 flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-gray-800" id="currentTab">Estudiantes</h1>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <input type="text" placeholder="Buscar..." class="pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                    <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center" id="addBtn">
+                        <i class="fas fa-plus mr-2"></i>
+                        <span>Agregar</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="flex-1 p-6">
+                <!-- Estudiantes Section -->
+                <div id="estudiantes-content" class="content-section">
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Carnet</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Apellidos</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Correo</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Grado</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="estudiantes-table-body">
+                                <!-- Data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Terapeutas Section -->
+                <div id="terapeutas-content" class="content-section hidden">
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cédula</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Apellidos</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Correo</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="terapeutas-table-body">
+                                <!-- Data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Comentarios Section -->
+                <div id="comentarios-content" class="content-section hidden">
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estudiante</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Terapeuta</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Comentario</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="comentarios-table-body">
+                                <!-- Data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Progreso Section -->
+                <div id="progreso-content" class="content-section hidden">
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estudiante</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nivel</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="progreso-table-body">
+                                <!-- Data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-lg shadow-xl w-1/2 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center p-4 border-b">
+                <h3 class="text-xl font-semibold text-gray-800" id="modal-title">Agregar Estudiante</h3>
+                <button id="closeModal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6" id="modal-content">
+                <!-- Modal content will be loaded here -->
+            </div>
+            <div class="flex justify-end p-4 border-t">
+                <button id="cancelBtn" class="px-4 py-2 text-gray-600 hover:text-gray-800 mr-2">Cancelar</button>
+                <button id="saveBtn" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database (simulated with localStorage)
+        const DB = {
+            estudiantes: JSON.parse(localStorage.getItem('estudiantes')) || [],
+            terapeutas: JSON.parse(localStorage.getItem('terapeutas')) || [],
+            comentarios: JSON.parse(localStorage.getItem('comentarios')) || [],
+            progreso: JSON.parse(localStorage.getItem('progreso')) || [],
+            
+            save: function() {
+                localStorage.setItem('estudiantes', JSON.stringify(this.estudiantes));
+                localStorage.setItem('terapeutas', JSON.stringify(this.terapeutas));
+                localStorage.setItem('comentarios', JSON.stringify(this.comentarios));
+                localStorage.setItem('progreso', JSON.stringify(this.progreso));
+            }
+        };
+
+        // UI State
+        let currentMode = 'estudiantes';
+        let currentAction = 'add';
+        let currentEditId = null;
+
+        // DOM Elements
+        const sidebar = document.querySelector('.sidebar');
+        const toggleSidebarBtn = document.getElementById('toggleSidebar');
+        const mainContent = document.querySelector('.main-content');
+        const tabLinks = document.querySelectorAll('[id^="tab-"]');
+        const contentSections = document.querySelectorAll('.content-section');
+        const currentTabTitle = document.getElementById('currentTab');
+        const addBtn = document.getElementById('addBtn');
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalContent = document.getElementById('modal-content');
+        const closeModalBtn = document.getElementById('closeModal');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const saveBtn = document.getElementById('saveBtn');
+
+        // Event Listeners
+        toggleSidebarBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('sidebar-collapsed');
+            if (sidebar.classList.contains('sidebar-collapsed')) {
+                mainContent.style.marginLeft = '70px';
+            } else {
+                mainContent.style.marginLeft = '256px';
+            }
+        });
+
+        tabLinks.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                e.preventDefault();
+                const tabId = tab.id.split('-')[1];
+                switchTab(tabId);
+            });
+        });
+
+        addBtn.addEventListener('click', () => {
+            currentAction = 'add';
+            openModal();
+        });
+
+        closeModalBtn.addEventListener('click', closeModal);
+        cancelBtn.addEventListener('click', closeModal);
+        saveBtn.addEventListener('click', handleSave);
+
+        // Initialize
+        switchTab('estudiantes');
+        loadTableData();
+
+        // Functions
+        function switchTab(tabId) {
+            currentMode = tabId;
+            
+            // Update UI
+            tabLinks.forEach(tab => {
+                if (tab.id === `tab-${tabId}`) {
+                    tab.classList.add('active-tab');
+                } else {
+                    tab.classList.remove('active-tab');
+                }
+            });
+
+            contentSections.forEach(section => {
+                if (section.id === `${tabId}-content`) {
+                    section.classList.remove('hidden');
+                } else {
+                    section.classList.add('hidden');
+                }
+            });
+
+            // Update title
+            const titles = {
+                'estudiantes': 'Estudiantes',
+                'terapeutas': 'Terapeutas',
+                'comentarios': 'Comentarios',
+                'progreso': 'Progreso'
+            };
+            currentTabTitle.textContent = titles[tabId];
+
+            // Update add button visibility
+            addBtn.style.display = tabId === 'comentarios' || tabId === 'progreso' ? 'none' : 'flex';
+        }
+
+        function openModal() {
+            const titles = {
+                'estudiantes': {
+                    'add': 'Agregar Estudiante',
+                    'edit': 'Editar Estudiante'
+                },
+                'terapeutas': {
+                    'add': 'Agregar Terapeuta',
+                    'edit': 'Editar Terapeuta'
+                },
+                'comentarios': {
+                    'add': 'Agregar Comentario',
+                    'edit': 'Editar Comentario'
+                },
+                'progreso': {
+                    'add': 'Agregar Progreso',
+                    'edit': 'Editar Progreso'
+                }
+            };
+
+            modalTitle.textContent = titles[currentMode][currentAction];
+            modalContent.innerHTML = getFormContent();
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+        }
+
+        function getFormContent() {
+            switch(currentMode) {
+                case 'estudiantes':
+                    return getEstudianteForm();
+                case 'terapeutas':
+                    return getTerapeutaForm();
+                case 'comentarios':
+                    return getComentarioForm();
+                case 'progreso':
+                    return getProgresoForm();
+                default:
+                    return '';
+            }
+        }
+
+        function getEstudianteForm() {
+            const estudiante = currentAction === 'edit' 
+                ? DB.estudiantes.find(e => e.carnet === currentEditId) 
+                : {
+                    nombre: '',
+                    apellido1: '',
+                    apellido2: '',
+                    carnet: '',
+                    correo_inst: '',
+                    grado: ''
+                };
+
+            return `
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-700 mb-2">Nombre</label>
+                        <input type="text" id="nombre" class="w-full px-3 py-2 border rounded" value="${estudiante.nombre}" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Primer Apellido</label>
+                        <input type="text" id="apellido1" class="w-full px-3 py-2 border rounded" value="${estudiante.apellido1}" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Segundo Apellido</label>
+                        <input type="text" id="apellido2" class="w-full px-3 py-2 border rounded" value="${estudiante.apellido2}">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Carnet</label>
+                        <input type="text" id="carnet" class="w-full px-3 py-2 border rounded" value="${estudiante.carnet}" ${currentAction === 'edit' ? 'readonly' : ''} required>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-gray-700 mb-2">Correo Institucional</label>
+                        <input type="email" id="correo_inst" class="w-full px-3 py-2 border rounded" value="${estudiante.correo_inst}" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Grado</label>
+                        <input type="text" id="grado" class="w-full px-3 py-2 border rounded" value="${estudiante.grado}" required>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getTerapeutaForm() {
+            const terapeuta = currentAction === 'edit' 
+                ? DB.terapeutas.find(t => t.cedula === currentEditId) 
+                : {
+                    nombre: '',
+                    apellido1: '',
+                    apellido2: '',
+                    correo: '',
+                    cedula: ''
+                };
+
+            return `
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-700 mb-2">Nombre</label>
+                        <input type="text" id="nombre" class="w-full px-3 py-2 border rounded" value="${terapeuta.nombre}" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Primer Apellido</label>
+                        <input type="text" id="apellido1" class="w-full px-3 py-2 border rounded" value="${terapeuta.apellido1}" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Segundo Apellido</label>
+                        <input type="text" id="apellido2" class="w-full px-3 py-2 border rounded" value="${terapeuta.apellido2}">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Cédula</label>
+                        <input type="text" id="cedula" class="w-full px-3 py-2 border rounded" value="${terapeuta.cedula}" ${currentAction === 'edit' ? 'readonly' : ''} required>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-gray-700 mb-2">Correo</label>
+                        <input type="email" id="correo" class="w-full px-3 py-2 border rounded" value="${terapeuta.correo}" required>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getComentarioForm() {
+            const comentario = currentAction === 'edit' 
+                ? DB.comentarios.find(c => c.id_comentario === currentEditId) 
+                : {
+                    texto: '',
+                    id_comentario: generateId(),
+                    carnet_estudiante: '',
+                    cedula_terapeuta: '',
+                    fecha_comentario: new Date().toISOString().split('T')[0]
+                };
+
+            const estudiantesOptions = DB.estudiantes.map(e => 
+                `<option value="${e.carnet}" ${comentario.carnet_estudiante === e.carnet ? 'selected' : ''}>
+                    ${e.nombre} ${e.apellido1} (${e.carnet})
+                </option>`
+            ).join('');
+
+            const terapeutasOptions = DB.terapeutas.map(t => 
+                `<option value="${t.cedula}" ${comentario.cedula_terapeuta === t.cedula ? 'selected' : ''}>
+                    ${t.nombre} ${t.apellido1} (${t.cedula})
+                </option>`
+            ).join('');
+
+            return `
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <label class="block text-gray-700 mb-2">Estudiante</label>
+                        <select id="carnet_estudiante" class="w-full px-3 py-2 border rounded" required>
+                            <option value="">Seleccione un estudiante</option>
+                            ${estudiantesOptions}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Terapeuta</label>
+                        <select id="cedula_terapeuta" class="w-full px-3 py-2 border rounded" required>
+                            <option value="">Seleccione un terapeuta</option>
+                            ${terapeutasOptions}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Comentario</label>
+                        <textarea id="texto" class="w-full px-3 py-2 border rounded h-32" required>${comentario.texto}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Fecha</label>
+                        <input type="date" id="fecha_comentario" class="w-full px-3 py-2 border rounded" value="${comentario.fecha_comentario}" required>
+                    </div>
+                    <input type="hidden" id="id_comentario" value="${comentario.id_comentario}">
+                </div>
+            `;
+        }
+
+        function getProgresoForm() {
+            const progreso = currentAction === 'edit' 
+                ? DB.progreso.find(p => p.id_progreso === currentEditId) 
+                : {
+                    carnet_estudiante: '',
+                    id_progreso: generateId(),
+                    nivel: '',
+                    fecha_progreso: new Date().toISOString().split('T')[0]
+                };
+
+            const estudiantesOptions = DB.estudiantes.map(e => 
+                `<option value="${e.carnet}" ${progreso.carnet_estudiante === e.carnet ? 'selected' : ''}>
+                    ${e.nombre} ${e.apellido1} (${e.carnet})
+                </option>`
+            ).join('');
+
+            return `
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <label class="block text-gray-700 mb-2">Estudiante</label>
+                        <select id="carnet_estudiante" class="w-full px-3 py-2 border rounded" required>
+                            <option value="">Seleccione un estudiante</option>
+                            ${estudiantesOptions}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Nivel</label>
+                        <input type="text" id="nivel" class="w-full px-3 py-2 border rounded" value="${progreso.nivel}" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Fecha</label>
+                        <input type="date" id="fecha_progreso" class="w-full px-3 py-2 border rounded" value="${progreso.fecha_progreso}" required>
+                    </div>
+                    <input type="hidden" id="id_progreso" value="${progreso.id_progreso}">
+                </div>
+            `;
+        }
+
+        function handleSave() {
+            switch(currentMode) {
+                case 'estudiantes':
+                    saveEstudiante();
+                    break;
+                case 'terapeutas':
+                    saveTerapeuta();
+                    break;
+                case 'comentarios':
+                    saveComentario();
+                    break;
+                case 'progreso':
+                    saveProgreso();
+                    break;
+            }
+        }
+
+        function saveEstudiante() {
+            const estudiante = {
+                nombre: document.getElementById('nombre').value,
+                apellido1: document.getElementById('apellido1').value,
+                apellido2: document.getElementById('apellido2').value,
+                carnet: document.getElementById('carnet').value,
+                correo_inst: document.getElementById('correo_inst').value,
+                grado: document.getElementById('grado').value
+            };
+
+            if (currentAction === 'add') {
+                DB.estudiantes.push(estudiante);
+            } else {
+                const index = DB.estudiantes.findIndex(e => e.carnet === currentEditId);
+                if (index !== -1) {
+                    DB.estudiantes[index] = estudiante;
+                }
+            }
+
+            DB.save();
+            closeModal();
+            loadTableData();
+        }
+
+        function saveTerapeuta() {
+            const terapeuta = {
+                nombre: document.getElementById('nombre').value,
+                apellido1: document.getElementById('apellido1').value,
+                apellido2: document.getElementById('apellido2').value,
+                correo: document.getElementById('correo').value,
+                cedula: document.getElementById('cedula').value
+            };
+
+            if (currentAction === 'add') {
+                DB.terapeutas.push(terapeuta);
+            } else {
+                const index = DB.terapeutas.findIndex(t => t.cedula === currentEditId);
+                if (index !== -1) {
+                    DB.terapeutas[index] = terapeuta;
+                }
+            }
+
+            DB.save();
+            closeModal();
+            loadTableData();
+        }
+
+        function saveComentario() {
+            const comentario = {
+                id_comentario: document.getElementById('id_comentario').value,
+                texto: document.getElementById('texto').value,
+                carnet_estudiante: document.getElementById('carnet_estudiante').value,
+                cedula_terapeuta: document.getElementById('cedula_terapeuta').value,
+                fecha_comentario: document.getElementById('fecha_comentario').value
+            };
+
+            if (currentAction === 'add') {
+                DB.comentarios.push(comentario);
+            } else {
+                const index = DB.comentarios.findIndex(c => c.id_comentario === currentEditId);
+                if (index !== -1) {
+                    DB.comentarios[index] = comentario;
+                }
+            }
+
+            DB.save();
+            closeModal();
+            loadTableData();
+        }
+
+        function saveProgreso() {
+            const progreso = {
+                id_progreso: document.getElementById('id_progreso').value,
+                carnet_estudiante: document.getElementById('carnet_estudiante').value,
+                nivel: document.getElementById('nivel').value,
+                fecha_progreso: document.getElementById('fecha_progreso').value
+            };
+
+            if (currentAction === 'add') {
+                DB.progreso.push(progreso);
+            } else {
+                const index = DB.progreso.findIndex(p => p.id_progreso === currentEditId);
+                if (index !== -1) {
+                    DB.progreso[index] = progreso;
+                }
+            }
+
+            DB.save();
+            closeModal();
+            loadTableData();
+        }
+
+        function loadTableData() {
+            loadEstudiantesTable();
+            loadTerapeutasTable();
+            loadComentariosTable();
+            loadProgresoTable();
+        }
+
+        function loadEstudiantesTable() {
+            const tableBody = document.getElementById('estudiantes-table-body');
+            tableBody.innerHTML = DB.estudiantes.map(estudiante => `
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${estudiante.carnet}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${estudiante.nombre}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${estudiante.apellido1} ${estudiante.apellido2}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${estudiante.correo_inst}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${estudiante.grado}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <button class="text-blue-600 hover:text-blue-900 mr-3 edit-btn" data-id="${estudiante.carnet}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="text-red-600 hover:text-red-900 delete-btn" data-id="${estudiante.carnet}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Add event listeners to edit and delete buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    currentAction = 'edit';
+                    currentEditId = e.currentTarget.getAttribute('data-id');
+                    openModal();
+                });
+            });
+
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    if (confirm('¿Está seguro que desea eliminar este estudiante?')) {
+                        DB.estudiantes = DB.estudiantes.filter(e => e.carnet !== id);
+                        DB.save();
+                        loadTableData();
+                    }
+                });
+            });
+        }
+
+        function loadTerapeutasTable() {
+            const tableBody = document.getElementById('terapeutas-table-body');
+            tableBody.innerHTML = DB.terapeutas.map(terapeuta => `
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${terapeuta.cedula}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${terapeuta.nombre}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${terapeuta.apellido1} ${terapeuta.apellido2}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${terapeuta.correo}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <button class="text-blue-600 hover:text-blue-900 mr-3 edit-btn" data-id="${terapeuta.cedula}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="text-red-600 hover:text-red-900 delete-btn" data-id="${terapeuta.cedula}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Add event listeners to edit and delete buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    currentAction = 'edit';
+                    currentEditId = e.currentTarget.getAttribute('data-id');
+                    openModal();
+                });
+            });
+
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    if (confirm('¿Está seguro que desea eliminar este terapeuta?')) {
+                        DB.terapeutas = DB.terapeutas.filter(t => t.cedula !== id);
+                        DB.save();
+                        loadTableData();
+                    }
+                });
+            });
+        }
+
+        function loadComentariosTable() {
+            const tableBody = document.getElementById('comentarios-table-body');
+            
+            tableBody.innerHTML = DB.comentarios.map(comentario => {
+                const estudiante = DB.estudiantes.find(e => e.carnet === comentario.carnet_estudiante);
+                const terapeuta = DB.terapeutas.find(t => t.cedula === comentario.cedula_terapeuta);
+                
+                const estudianteNombre = estudiante 
+                    ? `${estudiante.nombre} ${estudiante.apellido1} (${estudiante.carnet})` 
+                    : 'Desconocido';
+                
+                const terapeutaNombre = terapeuta 
+                    ? `${terapeuta.nombre} ${terapeuta.apellido1} (${terapeuta.cedula})` 
+                    : 'Desconocido';
+                
+                return `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${comentario.id_comentario}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${estudianteNombre}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${terapeutaNombre}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${comentario.texto.length > 50 ? comentario.texto.substring(0, 50) + '...' : comentario.texto}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${comentario.fecha_comentario}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <button class="text-blue-600 hover:text-blue-900 mr-3 edit-btn" data-id="${comentario.id_comentario}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="text-red-600 hover:text-red-900 delete-btn" data-id="${comentario.id_comentario}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Add event listeners to edit and delete buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    currentAction = 'edit';
+                    currentEditId = e.currentTarget.getAttribute('data-id');
+                    openModal();
+                });
+            });
+
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    if (confirm('¿Está seguro que desea eliminar este comentario?')) {
+                        DB.comentarios = DB.comentarios.filter(c => c.id_comentario !== id);
+                        DB.save();
+                        loadTableData();
+                    }
+                });
+            });
+        }
+
+        function loadProgresoTable() {
+            const tableBody = document.getElementById('progreso-table-body');
+            
+            tableBody.innerHTML = DB.progreso.map(progreso => {
+                const estudiante = DB.estudiantes.find(e => e.carnet === progreso.carnet_estudiante);
+                const estudianteNombre = estudiante 
+                    ? `${estudiante.nombre} ${estudiante.apellido1} (${estudiante.carnet})` 
+                    : 'Desconocido';
+                
+                return `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${progreso.id_progreso}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${estudianteNombre}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${progreso.nivel}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${progreso.fecha_progreso}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <button class="text-blue-600 hover:text-blue-900 mr-3 edit-btn" data-id="${progreso.id_progreso}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="text-red-600 hover:text-red-900 delete-btn" data-id="${progreso.id_progreso}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Add event listeners to edit and delete buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    currentAction = 'edit';
+                    currentEditId = e.currentTarget.getAttribute('data-id');
+                    openModal();
+                });
+            });
+
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    if (confirm('¿Está seguro que desea eliminar este registro de progreso?')) {
+                        DB.progreso = DB.progreso.filter(p => p.id_progreso !== id);
+                        DB.save();
+                        loadTableData();
+                    }
+                });
+            });
+        }
+
+        function generateId() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        // Add some sample data if empty
+        if (DB.estudiantes.length === 0) {
+            DB.estudiantes = [
+                {
+                    nombre: 'María',
+                    apellido1: 'Gómez',
+                    apellido2: 'Fernández',
+                    carnet: 'A12345',
+                    correo_inst: 'maria.gomez@university.edu',
+                    grado: 'Licenciatura'
+                },
+                {
+                    nombre: 'Juan',
+                    apellido1: 'Pérez',
+                    apellido2: 'López',
+                    carnet: 'B67890',
+                    correo_inst: 'juan.perez@university.edu',
+                    grado: 'Maestría'
+                }
+            ];
+        }
+
+        if (DB.terapeutas.length === 0) {
+            DB.terapeutas = [
+                {
+                    nombre: 'Carlos',
+                    apellido1: 'Martínez',
+                    apellido2: 'Rodríguez',
+                    correo: 'carlos.martinez@therapy.org',
+                    cedula: '1234567890'
+                },
+                {
+                    nombre: 'Ana',
+                    apellido1: 'Sánchez',
+                    apellido2: 'Gutiérrez',
+                    correo: 'ana.sanchez@therapy.org',
+                    cedula: '0987654321'
+                }
+            ];
+        }
+
+        if (DB.comentarios.length === 0) {
+            DB.comentarios = [
+                {
+                    id_comentario: generateId(),
+                    texto: 'El estudiante muestra buen progreso en las sesiones.',
+                    carnet_estudiante: 'A12345',
+                    cedula_terapeuta: '1234567890',
+                    fecha_comentario: '2023-06-15'
+                }
+            ];
+        }
+
+        if (DB.progreso.length === 0) {
+            DB.progreso = [
+                {
+                    id_progreso: generateId(),
+                    carnet_estudiante: 'A12345',
+                    nivel: 'Intermedio',
+                    fecha_progreso: '2023-06-10'
+                }
+            ];
+        }
+
+        DB.save();
+    </script>
+</body>
+</html>

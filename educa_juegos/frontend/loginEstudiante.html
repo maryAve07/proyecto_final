@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Login Estudiante</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 2rem; background: #f2f2f2; }
+    form { background: white; padding: 2rem; max-width: 400px; margin: auto; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    input, button { width: 100%; padding: 10px; margin-top: 1rem; }
+    #mensaje { text-align: center; margin-top: 1rem; color: red; }
+  </style>
+</head>
+<body>
+  <h2 style="text-align:center;">Login Estudiante</h2>
+  <form id="formLoginEstudiante">
+    <input type="text" id="carnet" placeholder="Carnet" required />
+    <input type="email" id="correo" placeholder="Correo institucional" required />
+    <button type="submit">Entrar</button>
+    <p id="mensaje"></p>
+  </form>
+
+  <script>
+    const api = 'http://localhost:3000';
+
+    document.getElementById('formLoginEstudiante').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const data = {
+        carnet: document.getElementById('carnet').value,
+        correo: document.getElementById('correo').value
+      };
+
+      try {
+        const res = await fetch(`${api}/auth/login-estudiante`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+
+        if (result.success) {
+          localStorage.setItem('token_estudiante', result.id);
+          window.location.href = 'index.html';
+        } else {
+          document.getElementById('mensaje').innerText = result.message;
+        }
+      } catch (err) {
+        document.getElementById('mensaje').innerText = 'Error al conectar al servidor';
+      }
+    });
+  </script>
+</body>
+</html>

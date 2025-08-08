@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Comentarios del Terapeuta</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      margin: 0;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      background: white;
+      padding: 2rem 2.5rem;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 700px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    select, textarea {
+      width: 100%;
+      padding: 1rem;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      margin-top: 1rem;
+    }
+    textarea {
+      height: 150px;
+      resize: vertical;
+    }
+    button {
+      margin-top: 1.2rem;
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .volver-btn {
+      margin-top: 2rem;
+      background-color: #6c757d;
+    }
+    .volver-btn:hover {
+      background-color: #495057;
+    }
+    #mensaje {
+      margin-top: 1rem;
+      text-align: center;
+      color: green;
+      font-weight: bold;
+    }
+    .comentarios-previos {
+      margin-top: 2rem;
+      border-top: 1px solid #ddd;
+      padding-top: 1.5rem;
+    }
+    .comentario {
+      background: #f8f9fa;
+      padding: 1rem;
+      border-left: 4px solid #007bff;
+      margin-bottom: 1rem;
+      border-radius: 6px;
+    }
+    .fecha {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Agregar Comentario</h2>
+    <form id="formComentario">
+      <label for="estudianteSelect">Selecciona un estudiante:</label>
+      <select id="estudianteSelect" required>
+        <option value="">-- Selecciona --</option>
+      </select>
+
+      <label for="comentario">Comentario:</label>
+      <textarea id="comentario" required></textarea>
+
+      <button type="submit">Guardar Comentario</button>
+      <p id="mensaje"></p>
+    </form>
+
+    <div class="comentarios-previos" id="lista-comentarios" style="display:none;">
+      <h3>Comentarios anteriores</h3>
+      <div id="comentarios"></div>
+    </div>
+
+    <button class="volver-btn" onclick="window.location.href='index.html'">← Volver al inicio</button>
+  </div>
+
+  <script>
+    const api = 'http://localhost:3000';
+    const terapeuta_id = localStorage.getItem('token_terapeuta');
+
+    if (!terapeuta_id) {
+      alert('Debe iniciar sesión como terapeuta para acceder a esta página.');
+      window.location.href = 'login.html';
+    }
+
+    const estudianteSelect = document.getElementById('estudianteSelect');
+
+    async function cargarEstudiantes() {
+      try {
+        const res = await fetch(`${api}/estudiantes`);
+        const estudiantes = await res.json();
+        estudiantes.forEach(est => {
+          const option = document.createElement('option');
+          option.value = est.id;
+          option.textContent = est.nombre + ' ' + est.apellidos + ' (' + est.carnet + ')';
+          estudianteSelect.appendChild(option);
+        });
+      } catch (err) {
+        alert('Error al cargar estudiantes');
+      }
+    }
+
+    async function cargarComentarios(estudiante_id) {
+      try {
+        const res = await fetch(`${api}/comentarios/estudiante/${estudiante_id}`);
+        const lista = await res.json();
+        const contenedor = document.getElementById('comentarios');
+        contenedor.innerHTML = '';
+        document.getElementById('lista-comentarios').style.display = 'block';
+        if (Array.isArray(lista)) {
+          lista.forEach(c => {
+            const div = document.createElement('div');
+            div.className = 'comentario';
+            div.innerHTML = `<div class="fecha">${new Date(c.fecha).toLocaleString()}</div><div>${c.comentario}</div>`;
+            contenedor.appendChild(div);
+          });
+        }
+      } catch (err) {
+        document.getElementById('comentarios').innerText = 'No se pudieron cargar los comentarios.';
+      }
+    }
+
+    estudianteSelect.addEventListener('change', () => {
+      const selected = estudianteSelect.value;
+      if (selected) {
+        cargarComentarios(selected);
+      }
+    });
+
+    document.getElementById('formComentario').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const estudiante_id = estudianteSelect.value;
+      const comentario = document.getElementById('comentario').value;
+
+      if (!terapeuta_id || !estudiante_id || !comentario) {
+        alert('Todos los campos son obligatorios.');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${api}/comentarios`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ estudiante_id, terapeuta_id, comentario })
+        });
+
+        const result = await res.json();
+        if (result.success) {
+          document.getElementById('mensaje').innerText = '✅ Comentario guardado con éxito';
+          document.getElementById('formComentario').reset();
+          cargarComentarios(estudiante_id);
+        } else {
+          document.getElementById('mensaje').innerText = '❌ Error: ' + result.message;
+        }
+      } catch (err) {
+        document.getElementById('mensaje').innerText = '❌ Error al conectar con el servidor';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', cargarEstudiantes);
+  </script>
+</body>
+</html>

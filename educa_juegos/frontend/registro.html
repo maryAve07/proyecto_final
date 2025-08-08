@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Registro Terapeuta</title>
+</head>
+<body>
+  <h2>Registro de Terapeuta</h2>
+  <form id="formRegistro">
+    <input type="text" placeholder="Nombre" id="nombre" required><br>
+    <input type="text" placeholder="Apellidos" id="apellidos" required><br>
+    <input type="text" placeholder="Cédula" id="cedula" required><br>
+    <input type="email" placeholder="Correo" id="correo" required><br>
+    <input type="password" placeholder="Contraseña" id="contraseña" required><br>
+    <button type="submit">Registrarse</button>
+  </form>
+  <p id="mensaje"></p>
+
+ <script>
+  const api = 'http://localhost:3000';
+
+  document.getElementById('formRegistro').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const data = {
+      nombre: document.getElementById('nombre').value,
+      apellidos: document.getElementById('apellidos').value,
+      cedula: document.getElementById('cedula').value,
+      correo: document.getElementById('correo').value,
+      contraseña: document.getElementById('contraseña').value
+    };
+
+    try {
+      const res = await fetch(`${api}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const result = await res.json();
+
+      if (result.success) {
+        document.getElementById('mensaje').innerText = '✅ Terapeuta registrado con éxito';
+        document.getElementById('formRegistro').reset();
+      } else {
+        document.getElementById('mensaje').innerText = '❌ Error: ' + result.message;
+      }
+    } catch (err) {
+      document.getElementById('mensaje').innerText = 'Error al conectar al servidor';
+    }
+  });
+</script>
+
+</body>
+</html>

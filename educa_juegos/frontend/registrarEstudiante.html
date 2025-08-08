@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registrar Estudiante</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    input, select { display: block; margin-bottom: 10px; padding: 5px; width: 300px; }
+  </style>
+</head>
+<body>
+
+  <h2>Registrar nuevo estudiante</h2>
+
+  <form id="formEstudiante">
+    <input type="text" id="nombre" placeholder="Nombre" required />
+    <input type="text" id="apellidos" placeholder="Apellidos" required />
+    <input type="text" id="carnet" placeholder="Carnet" required />
+    <input type="text" id="grado" placeholder="Grado" required />
+    <input type="email" id="correo" placeholder="Correo institucional" required />
+    <input type="password" id="contraseña" placeholder="Contraseña" required />
+    <button type="submit">Registrar estudiante</button>
+  </form>
+
+  <p id="mensaje"></p>
+
+  <script>
+    const token = localStorage.getItem('token_terapeuta');
+    const api = 'http://localhost:3000';
+
+    // 🔒 Si no hay token, redirigir
+    if (!token) {
+      window.location.href = 'login.html';
+    }
+
+    // 🔓 Obtener ID del terapeuta desde el token (sin verificar firma)
+    function getIdFromToken(token) {
+      try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        return payload.id;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    const id_terapeuta = getIdFromToken(token);
+
+    document.getElementById('formEstudiante').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const data = {
+        id_terapeuta,
+        nombre: document.getElementById('nombre').value,
+        apellidos: document.getElementById('apellidos').value,
+        carnet: document.getElementById('carnet').value,
+        grado: document.getElementById('grado').value,
+        correo_institucional: document.getElementById('correo').value,
+        contraseña: document.getElementById('contraseña').value
+      };
+
+      try {
+        const res = await fetch(`${api}/auth-estudiantes/register`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+
+        if (result.success) {
+         localStorage.setItem('estudiante_registrado', 'true');
+        window.location.href = 'index.html';
+        } else {
+          document.getElementById('mensaje').innerText = '❌ Error: ' + result.message;
+        }
+      } catch (err) {
+        document.getElementById('mensaje').innerText = 'Error de conexión con el servidor';
+      }
+    });
+  </script>
+
+</body>
+</html>

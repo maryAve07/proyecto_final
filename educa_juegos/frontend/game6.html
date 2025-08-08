@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Rimas Divertidas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+  <div id="root" class="container my-5"></div>
+
+  <!-- React y Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Juego Rimas Divertidas -->
+  <script type="text/babel">
+    function Game6_RimasDivertidas() {
+      const rondas = [
+        { palabra: 'casa', opciones: ['basa', 'perro', 'masa', 'gato'], rimas: ['basa', 'masa'] },
+        { palabra: 'sol', opciones: ['col', 'luz', 'rol', 'pan'], rimas: ['col', 'rol'] },
+        { palabra: 'cielo', opciones: ['hielo', 'pelo', 'ratón', 'pino'], rimas: ['hielo', 'pelo'] },
+        { palabra: 'ratón', opciones: ['camión', 'botón', 'flor', 'taza'], rimas: ['camión', 'botón'] },
+        { palabra: 'luna', opciones: ['cuna', 'nube', 'duna', 'vaso'], rimas: ['cuna', 'duna'] },
+        { palabra: 'flor', opciones: ['color', 'dolor', 'mar', 'taza'], rimas: ['color', 'dolor'] },
+        { palabra: 'mar', opciones: ['solar', 'cenar', 'lugar', 'techo'], rimas: ['solar', 'cenar', 'lugar'] },
+        { palabra: 'camino', opciones: ['vino', 'vecino', 'plato', 'zapato'], rimas: ['vino', 'vecino'] },
+        { palabra: 'gato', opciones: ['pato', 'zapato', 'rato', 'león'], rimas: ['pato', 'zapato', 'rato'] },
+        { palabra: 'mesa', opciones: ['fresa', 'pieza', 'princesa', 'ratón'], rimas: ['fresa', 'pieza', 'princesa'] },
+      ];
+
+      const [indice, setIndice] = React.useState(0);
+      const [selecciones, setSelecciones] = React.useState([]);
+      const [mensaje, setMensaje] = React.useState('');
+      const [completado, setCompletado] = React.useState(false);
+
+      const ronda = rondas[indice];
+
+      const toggleSeleccion = (opcion) => {
+        if (selecciones.includes(opcion)) {
+          setSelecciones(selecciones.filter(s => s !== opcion));
+        } else {
+          setSelecciones([...selecciones, opcion]);
+        }
+      };
+
+      const verificar = () => {
+        const correctas = ronda.rimas.every(r => selecciones.includes(r));
+        const noExtra = selecciones.every(s => ronda.rimas.includes(s));
+        if (correctas && noExtra) {
+          setMensaje('¡Correcto! 🎉');
+          setTimeout(() => {
+            siguienteRonda();
+          }, 1000);
+        } else {
+          setMensaje('Intenta de nuevo.');
+        }
+      };
+
+      const siguienteRonda = () => {
+        if (indice < rondas.length - 1) {
+          setIndice(indice + 1);
+          setSelecciones([]);
+          setMensaje('');
+        } else {
+          setCompletado(true);
+        }
+      };
+
+      return (
+        <div className="card shadow p-4 mx-auto" style={{ maxWidth: '600px' }}>
+          <h2 className="mb-4 text-center">Rimas Divertidas ({indice + 1} / {rondas.length})</h2>
+          {!completado ? (
+            <>
+              <p className="fs-5 text-center">Selecciona las palabras que riman con <b>{ronda.palabra}</b>:</p>
+              <div className="d-flex justify-content-center flex-wrap gap-2 mb-3">
+                {ronda.opciones.map((opcion) => (
+                  <button
+                    key={opcion}
+                    onClick={() => toggleSeleccion(opcion)}
+                    className={`btn ${selecciones.includes(opcion) ? 'btn-success' : 'btn-outline-primary'}`}
+                  >
+                    {opcion}
+                  </button>
+                ))}
+              </div>
+              <div className="d-grid gap-2 col-6 mx-auto mb-3">
+                <button className="btn btn-primary" onClick={verificar} disabled={selecciones.length === 0}>
+                  Verificar
+                </button>
+              </div>
+              <p className={`text-center fw-bold ${mensaje.includes('Correcto') ? 'text-success' : 'text-danger'}`}>
+                {mensaje}
+              </p>
+            </>
+          ) : (
+            <p className="text-center text-success fw-bold fs-5">
+              ¡Completaste todas las rimas! 🎊
+            </p>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<Game6_RimasDivertidas />);
+  </script>
+</body>
+</html>

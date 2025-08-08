@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Adivina la Palabra</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+  <div id="root" class="container my-5"></div>
+
+  <!-- React y Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Juego -->
+  <script type="text/babel">
+    function Game3_AdivinaPalabra() {
+      const palabras = ["libro", "gato", "sol", "nube", "luz", "flor", "niño", "puerta", "estrella", "pez"];
+      const [indice, setIndice] = React.useState(0);
+      const [letrasAdivinadas, setLetrasAdivinadas] = React.useState([]);
+      const [intentos, setIntentos] = React.useState(6);
+      const [mensaje, setMensaje] = React.useState('');
+      const [inputLetra, setInputLetra] = React.useState('');
+      const [terminado, setTerminado] = React.useState(false);
+
+      const palabraActual = palabras[indice];
+      const gano = palabraActual.split('').every(l => letrasAdivinadas.includes(l));
+
+      const manejarIntento = () => {
+        const letra = inputLetra.toLowerCase();
+        if (!letra || letrasAdivinadas.includes(letra)) {
+          setMensaje('Ingresa una letra nueva');
+        } else if (!/^[a-zñáéíóú]$/i.test(letra)) {
+          setMensaje('Solo letras');
+        } else {
+          setLetrasAdivinadas([...letrasAdivinadas, letra]);
+          if (!palabraActual.includes(letra)) {
+            setIntentos(intentos - 1);
+          }
+          setMensaje('');
+        }
+        setInputLetra('');
+      };
+
+      const pasarASiguiente = () => {
+        if (indice < palabras.length - 1) {
+          setIndice(indice + 1);
+          setLetrasAdivinadas([]);
+          setIntentos(6);
+          setMensaje('');
+          setInputLetra('');
+        } else {
+          setTerminado(true);
+        }
+      };
+
+      const palabraMostrada = palabraActual
+        .split('')
+        .map(l => (letrasAdivinadas.includes(l) ? l : '_'))
+        .join(' ');
+
+      return (
+        <div className="card shadow p-4 mx-auto" style={{ maxWidth: '540px' }}>
+          <h2 className="mb-4 text-center">Adivina la Palabra ({indice + 1} / {palabras.length})</h2>
+
+          {!terminado ? (
+            <>
+              <p className="fs-4 text-center mb-3" style={{ letterSpacing: '12px' }}>{palabraMostrada}</p>
+              <p className="text-center">Intentos restantes: <strong>{intentos}</strong></p>
+
+              {gano ? (
+                <>
+                  <p className="text-success fw-bold text-center">¡Correcto! 🎉</p>
+                  <div className="d-grid">
+                    <button onClick={pasarASiguiente} className="btn btn-primary">Siguiente palabra</button>
+                  </div>
+                </>
+              ) : intentos > 0 ? (
+                <>
+                  <div className="d-flex justify-content-center gap-2 mb-3">
+                    <input
+                      maxLength={1}
+                      className="form-control w-25 text-center"
+                      value={inputLetra}
+                      onChange={e => setInputLetra(e.target.value)}
+                      placeholder="Letra"
+                    />
+                    <button onClick={manejarIntento} className="btn btn-success">Intentar</button>
+                  </div>
+                  <p className="text-center text-danger">{mensaje}</p>
+                </>
+              ) : (
+                <>
+                  <p className="text-danger fw-bold text-center">
+                    Game Over. La palabra era: <b>{palabraActual}</b>
+                  </p>
+                  <div className="d-grid">
+                    <button onClick={pasarASiguiente} className="btn btn-warning">Siguiente palabra</button>
+                  </div>
+                </>
+              )}
+            </>
+          ) : (
+            <p className="fs-5 text-center text-success fw-bold">
+              ¡Has completado todas las palabras! 🎊
+            </p>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<Game3_AdivinaPalabra />);
+  </script>
+</body>
+</html>
